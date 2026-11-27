@@ -1,3 +1,4 @@
+import { useText } from "@/lib/i18n";
 import { motion, animate, useMotionValue, useTransform } from "framer-motion";
 import { useEffect, type ReactNode } from "react";
 import type { LucideIcon } from "lucide-react";
@@ -44,6 +45,7 @@ export function Progress({ value, max, tone = "primary" }: { value: number; max:
 }
 
 export function MetricCard({ icon: Icon, label, value, unit, goal, hint, delay, decimals }: { icon: LucideIcon; label: string; value: number; unit: string; goal?: number; hint?: string; delay?: number; decimals?: number }) {
+  const tx = useText();
   return (
     <motion.div whileHover={{ y: -2 }} transition={{ type: "spring", stiffness: 300, damping: 22 }}>
       <Card delay={delay} className="h-full p-5">
@@ -57,7 +59,7 @@ export function MetricCard({ icon: Icon, label, value, unit, goal, hint, delay, 
         {goal != null ? (
           <div className="mt-4 space-y-1.5">
             <Progress value={value} max={goal} />
-            <p className="text-xs text-muted-foreground">{Math.round((value / goal) * 100)}% of {goal} {unit} goal</p>
+            <p className="text-xs text-muted-foreground">{goal > 0 ? Math.round((value / goal) * 100) : 0}% · {goal} {unit}</p>
           </div>
         ) : hint ? <p className="mt-4 text-xs text-muted-foreground">{hint}</p> : null}
       </Card>
@@ -105,11 +107,13 @@ export function Segmented<T extends string>({ value, options, onChange }: { valu
   );
 }
 
-export function EstimateBadge({ children = "Estimate" }: { children?: ReactNode }) {
-  return <span className="inline-flex items-center rounded-full bg-warning/15 px-2 py-0.5 text-[11px] font-medium text-foreground">{children}</span>;
+export function EstimateBadge({ children }: { children?: ReactNode }) {
+  const tx = useText();
+  return <span className="inline-flex items-center rounded-full bg-warning/15 px-2 py-0.5 text-[11px] font-medium text-foreground">{children ?? tx("Estimate")}</span>;
 }
 export function SampleBadge() {
-  return <span className="inline-flex items-center rounded-full bg-muted px-2 py-0.5 text-[10px] font-medium uppercase tracking-wide text-muted-foreground">Sample</span>;
+  const tx = useText();
+  return <span className="inline-flex items-center rounded-full bg-muted px-2 py-0.5 text-[10px] font-medium uppercase tracking-wide text-muted-foreground">{tx("Sample")}</span>;
 }
 
 export function Skeleton({ className }: { className?: string }) {

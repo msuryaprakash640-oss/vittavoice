@@ -1,3 +1,4 @@
+import { useText } from "@/lib/i18n";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Flame, Beef, Timer, UtensilsCrossed, Utensils, Activity } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -13,6 +14,7 @@ export const Route = createFileRoute("/_authenticated/_shell/dashboard")({
 });
 
 function Dashboard() {
+  const tx = useText();
   const s = useHydratedState();
   const { t } = useT();
   const g = s.profile.goals;
@@ -37,18 +39,18 @@ function Dashboard() {
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <MetricCard icon={UtensilsCrossed} label={t("caloriesConsumed")} value={Math.round(d.calories)} unit="kcal" goal={g.calories} />
-        <MetricCard icon={Flame} label={t("caloriesBurned")} value={d.burned} unit="kcal" hint={s.profile.weightKg ? "Estimated from exercise (MET × weight)" : "Add your weight in Settings to estimate"} delay={0.05} />
+        <MetricCard icon={Flame} label={t("caloriesBurned")} value={d.burned} unit="kcal" hint={s.profile.weightKg ? tx("Estimated from exercise (MET × weight)") : tx("Add your weight in Settings to estimate")} delay={0.05} />
         <MetricCard icon={Beef} label={t("protein")} value={Math.round(d.protein)} unit="g" goal={g.protein} delay={0.1} />
         <MetricCard icon={Timer} label={t("exerciseDuration")} value={d.minutes} unit="min" goal={g.exerciseMin} delay={0.15} />
       </div>
 
       <div className="grid gap-6 lg:grid-cols-3">
         <Card className="lg:col-span-2" delay={0.1}>
-          <SectionTitle title="Today's meals" sub="Breakfast, lunch, dinner and snacks" />
+          <SectionTitle title={tx("Today's meals")} sub={tx("Breakfast, lunch, dinner and snacks")} />
           {d.meals.length === 0 ? <NoMealsState /> : <MealsByType meals={d.meals} editable />}
         </Card>
         <Card delay={0.15}>
-          <SectionTitle title="Nutrition overview" sub="Progress towards daily goals" action={<EstimateBadge />} />
+          <SectionTitle title={tx("Nutrition overview")} sub={tx("Progress towards daily goals")} action={<EstimateBadge />} />
           <div className="space-y-5">
             {([["caloriesConsumed", d.calories, g.calories, "kcal", "primary"], ["protein", d.protein, g.protein, "g", "accent"], ["carbs", d.carbs, g.carbs, "g", "warning"], ["fat", d.fat, g.fat, "g", "destructive"], ["fiber", d.fiber, g.fiber, "g", "accent"]] as const).map(([k, v, goal, u, tone]) => (
               <div key={k}>
@@ -62,19 +64,19 @@ function Dashboard() {
 
       <div className="grid gap-6 lg:grid-cols-3">
         <Card className="lg:col-span-2" delay={0.2}>
-          <SectionTitle title="Today's activity" sub="Duration, distance and estimated calories" />
+          <SectionTitle title={tx("Today's activity")} sub={tx("Duration, distance and estimated calories")} />
           <ActivityList acts={d.acts} />
         </Card>
         <Card delay={0.25}>
-          <SectionTitle title="Daily summary" />
+          <SectionTitle title={tx("Daily summary")} />
           <dl className="space-y-3 text-sm">
             <Row k="Consumed" v={`${Math.round(d.calories)} kcal`} />
             <Row k="Burned through exercise" v={`${d.burned} kcal`} />
             <Row k="Meals logged" v={String(d.meals.length)} />
             <Row k="Activities" v={`${d.acts.length} · ${d.minutes} min`} />
             <div className="rounded-xl bg-secondary/60 p-3">
-              <div className="flex justify-between"><dt className="font-medium text-foreground">Net (food − exercise)</dt><dd className="font-semibold tabular-nums">{Math.round(d.calories - d.burned)} kcal</dd></div>
-              <p className="mt-1 text-xs text-muted-foreground">Estimate only. Excludes your resting energy use (BMR), so it is not total daily expenditure.</p>
+              <div className="flex justify-between"><dt className="font-medium text-foreground">{tx("Net (food − exercise)")}</dt><dd className="font-semibold tabular-nums">{Math.round(d.calories - d.burned)} kcal</dd></div>
+              <p className="mt-1 text-xs text-muted-foreground">{tx("Estimate only. Excludes your resting energy use (BMR), so it is not total daily expenditure.")}</p>
             </div>
           </dl>
         </Card>

@@ -1,5 +1,11 @@
 // Browser speech integration points. Swap these hooks for a dedicated STT/TTS service later.
 import { useCallback, useEffect, useRef, useState } from "react";
+import { uiText } from './ui-copy';
+
+export function matchingVoice(voices: SpeechSynthesisVoice[], lang: string) {
+  const normalize = (value: string) => value.replaceAll('_', '-').toLowerCase();
+  return voices.find(v => normalize(v.lang) === normalize(lang)) ?? voices.find(v => normalize(v.lang).split('-')[0] === normalize(lang).split('-')[0]);
+}
 
 type Rec = { lang: string; continuous: boolean; interimResults: boolean; start(): void; stop(): void; abort(): void;
   onresult: ((e: { resultIndex: number; results: ArrayLike<{ isFinal: boolean; 0: { transcript: string } }> }) => void) | null;
@@ -33,40 +39,52 @@ export function useSpeechRecognition(lang: string) {
     r.onresult = (e) => {
       let fin = ""; let mid = "";
       for (let i = e.resultIndex; i < e.results.length; i++) {
-        const res = e.results[i]!;
+        const res = e.results[i];
+        if (!res) continue;
         if (res.isFinal) fin += res[0].transcript + " "; else mid += res[0].transcript;
       }
       if (fin) setTranscript((t) => (t + " " + fin).trim());
       setInterim(mid);
     };
-    r.onerror = (e) => { setError(e.error === "not-allowed" ? "Microphone permission was denied." : `Speech recognition error: ${e.error}`); setRecording(false); };
+    r.onerror = (e) => { setError(uiText(lang.startsWith('ta') ? 'ta' : lang.startsWith('hi') ? 'hi' : 'en', e.error === "not-allowed" ? "Microphone permission was denied." : 'Speech recognition failed. Please use text input.')); setRecording(false); };
     r.onend = () => { setRecording(false); setInterim(""); };
     rec.current = r; setError(null); setSeconds(0); setRecording(true);
-    r.start();
+    try { r.start(); } catch { setRecording(false); setError(uiText(lang.startsWith('ta') ? 'ta' : lang.startsWith('hi') ? 'hi' : 'en', 'Speech recognition failed. Please use text input.')); }
   }, [lang]);
   const stop = useCallback(() => rec.current?.stop(), []);
   const reset = useCallback(() => { rec.current?.abort(); setTranscript(""); setInterim(""); setSeconds(0); setError(null); }, []);
+  useEffect(() => () => rec.current?.abort(), [lang]);
   return { supported, recording, transcript, setTranscript, interim, error, seconds, start, stop, reset };
 }
 
-export function useSpeechSynthesis() {
+export function useSpeechSynthesis(language = 'en-IN') {
   const [status, setStatus] = useState<"idle" | "playing" | "paused">("idle");
   const [supported, setSupported] = useState(true);
+  const [voices, setVoices] = useState<SpeechSynthesisVoice[]>([]);
   const last = useRef<{ text: string; lang: string } | null>(null);
-  useEffect(() => { setSupported("speechSynthesis" in window); return () => { if ("speechSynthesis" in window) speechSynthesis.cancel(); }; }, []);
+  useEffect(() => {
+    const available = "speechSynthesis" in window;
+    setSupported(available);
+    if (!available) return;
+    const update = () => setVoices(speechSynthesis.getVoices());
+    update(); speechSynthesis.addEventListener('voiceschanged', update);
+    return () => { speechSynthesis.removeEventListener('voiceschanged', update); speechSynthesis.cancel(); };
+  }, []);
+  useEffect(() => { if ('speechSynthesis' in window) speechSynthesis.cancel(); last.current = null; setStatus('idle'); }, [language]);
   const speak = useCallback((text: string, lang: string) => {
     if (!("speechSynthesis" in window)) return;
+    const voice = matchingVoice(speechSynthesis.getVoices(), lang);
+    if (!voice) return;
     speechSynthesis.cancel();
     const u = new SpeechSynthesisUtterance(text);
     u.lang = lang;
-    const v = speechSynthesis.getVoices().find((x) => x.lang.replace("_", "-").startsWith(lang.slice(0, 2)));
-    if (v) u.voice = v;
+    u.voice = voice;
     u.onend = () => setStatus("idle"); u.onerror = () => setStatus("idle");
     last.current = { text, lang };
     speechSynthesis.speak(u); setStatus("playing");
   }, []);
   return {
-    supported, status, speak,
+    supported, voiceAvailable: Boolean(matchingVoice(voices, language)), canReplay: Boolean(last.current), status, speak,
     pause: () => { speechSynthesis.pause(); setStatus("paused"); },
     resume: () => { speechSynthesis.resume(); setStatus("playing"); },
     stop: () => { speechSynthesis.cancel(); setStatus("idle"); },

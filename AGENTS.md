@@ -33,3 +33,5 @@ use the editor.
 - Namespace legacy imports and retain their browser backup; both the Cloud import marker and device ownership claim prevent duplicate or cross-account imports.
 - Use the supported Gemini Flash model through authenticated server functions and the installed AI Gateway SDK, with JSON-only responses validated by Zod; the strict provider schema request was rejected, and reference nutrition and MET calculations remain outside the model.
 - Put the existing app shell beneath the client-only authenticated layout; public welcome and sign-in routes never load private records.
+- Keep interface translations in the static copy dictionary, separate from user records; recommendation language independently scopes generation, cache and speech.
+- Build recommendation daily summaries deterministically from owner-scoped Cloud reads and validate generated script before display; model output never supplies nutrition calculations.

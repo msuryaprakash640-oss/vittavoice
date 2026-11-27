@@ -1,3 +1,4 @@
+import { useText } from "@/lib/i18n";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { toast } from "sonner";
@@ -24,14 +25,17 @@ const STEPS = ["Understanding your activity…", "Identifying duration and dista
 const EXAMPLES = { en: "I walked for 30 minutes and ran for 20 minutes.", ta: "நான் 30 நிமிடம் நடந்தேன், 20 நிமிடம் ஓடினேன்.", hi: "मैं 30 मिनट चला और 20 मिनट दौड़ा।" };
 
 function ExercisePage() {
+  const tx = useText();
   const extract = useServerFn(extractDescription);
   const cloud = useCloudStatus();
   const [clarification, setClarification] = useState('');
+  const [source, setSource] = useState('');
   const s = useAppState();
   const { t } = useT();
   const w = s.profile.weightKg;
   const [mode, setMode] = useState<"speak" | "manual">("speak");
-  const [lang, setLang] = useState(s.profile.language);
+  const lang = s.profile.language;
+  const setLang = (language: typeof lang) => { void actions.updateProfile({ language }); };
   const [phase, setPhase] = useState<"input" | "processing" | "confirm">("input");
   const [step, setStep] = useState(0);
   const [draft, setDraft] = useState<Activity[]>([]);
@@ -47,13 +51,13 @@ function ExercisePage() {
   }));
 
   async function process(text: string) {
-    setPhase("processing");
+    setSource(text); setPhase("processing");
     setClarification(''); setStep(0);
     try {
       const result = await extract({ data: { text, language: lang, kind: 'exercise' } });
       if (result.clarification) { setClarification(result.clarification); setPhase('input'); return; }
       setDraft(result.activities); setPhase('confirm');
-    } catch (e) { toast.error(e instanceof Error ? e.message : 'Unable to analyse this activity.'); setPhase('input'); }
+    } catch (e) { toast.error(e instanceof Error ? tx(e.message) : 'Unable to analyse this activity.'); setPhase('input'); }
   }
 
   return (
@@ -62,15 +66,15 @@ function ExercisePage() {
         {!w && (
           <div className="flex gap-3 rounded-xl border border-warning/40 bg-warning/10 p-4 text-sm text-foreground">
             <AlertCircle className="mt-0.5 size-4 shrink-0" />
-            <p>Calories burned need your body weight. <Link to="/settings" className="font-semibold text-primary underline">Add it in Settings</Link> — we never guess it.</p>
+            <p>{tx("Calories burned need your body weight.")} <Link to="/settings" className="font-semibold text-primary underline">{tx("Add it in Settings")}</Link> {tx("— we never guess it.")}</p>
           </div>
         )}
         {phase === "input" && (
           <Card>
             {clarification && <p role="alert" className="mb-4 text-sm text-foreground">{clarification}</p>}
-            <SectionTitle title="Log an activity" sub="Speak, type or pick manually" action={<Segmented value={mode} onChange={setMode} options={[{ value: "speak", label: "Voice / Text", icon: Mic }, { value: "manual", label: "Manual", icon: ListChecks }]} />} />
+            <SectionTitle title={tx("Log an activity")} sub={tx("Speak, type or pick manually")} action={<Segmented value={mode} onChange={setMode} options={[{ value: "speak", label: tx("Voice / Text"), icon: Mic }, { value: "manual", label: tx("Manual"), icon: ListChecks }]} />} />
             {mode === "speak" ? (
-              <VoiceRecorder prompt={t("exercisePrompt")} examples={EXAMPLES} lang={lang} onLang={setLang} onSubmit={process} placeholder="Example: I walked for 30 minutes and did 40 minutes of gym." />
+              <VoiceRecorder initialText={source} prompt={t("exercisePrompt")} examples={EXAMPLES} lang={lang} onLang={setLang} onSubmit={process} placeholder={tx("Example: I walked for 30 minutes and did 40 minutes of gym.")} />
             ) : (
               <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
                 {(Object.keys(ACTIVITY_META) as ActivityType[]).map((k) => {
@@ -78,7 +82,7 @@ function ExercisePage() {
                   return (
                     <button key={k} onClick={() => { setDraft([newActivity(k, 30, w)]); setPhase("confirm"); }}
                       className="flex flex-col items-center gap-2 rounded-xl border border-border p-4 text-sm font-medium text-foreground transition hover:-translate-y-0.5 hover:border-primary hover:bg-secondary/50">
-                      <Icon className="size-6 text-primary" />{ACTIVITY_META[k].label}
+                      <Icon className="size-6 text-primary" />{tx(ACTIVITY_META[k].label)}
                     </button>
                   );
                 })}
@@ -86,45 +90,45 @@ function ExercisePage() {
             )}
           </Card>
         )}
-        {phase === "processing" && <Card><ProcessingState steps={STEPS} active={step} /></Card>}
+        {phase === "processing" && <Card><ProcessingState steps={STEPS.map(tx)} active={step} /></Card>}
         {phase === "confirm" && (
           <Card>
-            <SectionTitle title="Review activities" sub="Edit anything before saving" action={<EstimateBadge />} />
-            {draft.length === 0 && <p className="mb-4 rounded-xl bg-warning/10 p-3 text-sm text-foreground">No activity recognised. Add one below.</p>}
+            <SectionTitle title={tx("Review activities")} sub={tx("Edit anything before saving")} action={<EstimateBadge />} />
+            {draft.length === 0 && <p className="mb-4 rounded-xl bg-warning/10 p-3 text-sm text-foreground">{tx("No activity recognised. Add one below.")}</p>}
             <div className="space-y-3">
               {draft.map((a) => (
                 <div key={a.id} className="grid grid-cols-2 gap-3 rounded-xl border border-border p-4 sm:grid-cols-5">
-                  <Field label="Activity" className="col-span-2 sm:col-span-1">
+                  <Field label={tx("Activity")} className="col-span-2 sm:col-span-1">
                     <select value={a.type} onChange={(e) => update(a.id, { type: e.target.value as ActivityType })} className="h-9 w-full rounded-lg border border-input bg-card px-2 text-sm">
-                      {(Object.keys(ACTIVITY_META) as ActivityType[]).map((k) => <option key={k} value={k}>{ACTIVITY_META[k].label}</option>)}
+                      {(Object.keys(ACTIVITY_META) as ActivityType[]).map((k) => <option key={k} value={k}>{tx(ACTIVITY_META[k].label)}</option>)}
                     </select>
                   </Field>
-                  <Field label="Minutes"><Input type="number" min={1} value={a.durationMin} onChange={(e) => update(a.id, { durationMin: Number(e.target.value) })} className="h-9 rounded-lg" /></Field>
-                  <Field label="Distance (km)"><Input type="number" min={0} step={0.1} value={a.distanceKm ?? ""} placeholder="—" onChange={(e) => update(a.id, { distanceKm: e.target.value ? Number(e.target.value) : null })} className="h-9 rounded-lg" /></Field>
-                  <Field label="Intensity">
+                  <Field label={tx("Minutes")}><Input type="number" min={1} value={a.durationMin} onChange={(e) => update(a.id, { durationMin: Number(e.target.value) })} className="h-9 rounded-lg" /></Field>
+                  <Field label={tx("Distance (km)")}><Input type="number" min={0} step={0.1} value={a.distanceKm ?? ""} placeholder="—" onChange={(e) => update(a.id, { distanceKm: e.target.value ? Number(e.target.value) : null })} className="h-9 rounded-lg" /></Field>
+                  <Field label={tx("Intensity")}>
                     <select value={a.intensity} onChange={(e) => update(a.id, { intensity: e.target.value as Activity["intensity"] })} className="h-9 w-full rounded-lg border border-input bg-card px-2 text-sm">
-                      <option value="light">Light</option><option value="moderate">Moderate</option><option value="vigorous">Vigorous</option>
+                      <option value="light">{tx("Light")}</option><option value="moderate">{tx("Moderate")}</option><option value="vigorous">{tx("Vigorous")}</option>
                     </select>
                   </Field>
                   <div className="flex items-end justify-between gap-2">
-                    <div><p className="text-xs text-muted-foreground">Calories</p><p className="text-base font-semibold tabular-nums">{a.calories != null ? `${a.calories} kcal` : "—"}</p></div>
-                    <button aria-label="Remove" onClick={() => setDraft((d) => d.filter((x) => x.id !== a.id))} className="rounded-lg p-2 text-muted-foreground hover:bg-destructive/10 hover:text-destructive"><Trash2 className="size-4" /></button>
+                    <div><p className="text-xs text-muted-foreground">{tx("Calories")}</p><p className="text-base font-semibold tabular-nums">{a.calories != null ? `${a.calories} kcal` : "—"}</p></div>
+                    <button aria-label={tx("Remove")} onClick={() => setDraft((d) => d.filter((x) => x.id !== a.id))} className="rounded-lg p-2 text-muted-foreground hover:bg-destructive/10 hover:text-destructive"><Trash2 className="size-4" /></button>
                   </div>
                 </div>
               ))}
             </div>
-            <Button variant="outline" size="sm" className="mt-3 rounded-xl" onClick={() => setDraft((d) => [...d, newActivity("walking", 30, w)])}><Plus /> Add activity</Button>
-            <p className="mt-3 text-xs text-muted-foreground">Calories = MET value × {w ?? "?"} kg × hours.</p>
+            <Button variant="outline" size="sm" className="mt-3 rounded-xl" onClick={() => setDraft((d) => [...d, newActivity("walking", 30, w)])}><Plus /> {tx("Add activity")}</Button>
+            <p className="mt-3 text-xs text-muted-foreground">MET × 3.5 × {w ?? "?"} kg / 200 × {tx("Minutes")}</p>
             <div className="mt-6 flex justify-end gap-2">
-              <Button variant="outline" className="rounded-xl" onClick={() => setPhase("input")}><X /> Cancel</Button>
-              <Button className="rounded-xl px-5" disabled={cloud.saving || draft.length === 0 || draft.some(a => !Number.isFinite(a.durationMin) || a.durationMin <= 0)} onClick={async () => { if (!await actions.saveActivities(draft)) return; toast.success("Activity saved"); setDraft([]); setPhase("input"); }}><Save /> Save Activity</Button>
+              <Button variant="outline" className="rounded-xl" onClick={() => setPhase("input")}><X /> {tx("Cancel")}</Button>
+              <Button className="rounded-xl px-5" disabled={cloud.saving || draft.length === 0 || draft.some(a => !Number.isFinite(a.durationMin) || a.durationMin <= 0)} onClick={async () => { if (!await actions.saveActivities(draft)) return; toast.success(tx("Activity saved")); setDraft([]); setPhase("input"); }}><Save /> {tx("Save Activity")}</Button>
             </div>
           </Card>
         )}
       </div>
       <div className="space-y-6 lg:col-span-2">
         <Card delay={0.1}>
-          <SectionTitle title="Today's exercise" />
+          <SectionTitle title={tx("Today's exercise")} />
           <div className="grid grid-cols-3 gap-3">
             <Stat k="Duration" v={`${totalMin}`} u="min" /><Stat k="Burned" v={`${totalKcal}`} u="kcal" /><Stat k="Walk + run" v={`${walkRun}`} u="min" />
           </div>

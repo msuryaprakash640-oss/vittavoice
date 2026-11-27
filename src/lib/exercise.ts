@@ -1,4 +1,4 @@
-// Calories burned = MET × body weight (kg) × hours. Never estimated without a saved weight.
+// Calories burned = (MET × 3.5 × weight in kg / 200) × minutes.
 import type { Activity, ActivityType } from "./store";
 import { uid, todayISO, nowTime } from "./store";
 
@@ -14,7 +14,7 @@ export const ACTIVITY_META: Record<ActivityType, { label: string; met: Record<Ac
 
 export function caloriesFor(type: ActivityType, intensity: Activity["intensity"], minutes: number, weightKg: number | null) {
   if (!weightKg || minutes <= 0) return null;
-  return Math.round(ACTIVITY_META[type].met[intensity] * weightKg * (minutes / 60));
+  return Math.round((ACTIVITY_META[type].met[intensity] * 3.5 * weightKg / 200) * minutes);
 }
 
 export function newActivity(type: ActivityType, durationMin: number, weightKg: number | null, distanceKm: number | null = null, intensity: Activity["intensity"] = "moderate"): Activity {

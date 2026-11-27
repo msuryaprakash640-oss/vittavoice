@@ -16,7 +16,11 @@ Audit completed 27 November 2026:
 - [x] Verify welcome language selection and sign-up form rendering without account creation.
 - [x] Report current configuration gaps and exact remaining checks without changing app code.
 
+Uploaded completion brief: preserve the UI; verify persistence/privacy first, repair language-specific recommendations and speech, complete existing translations, and report evidence honestly.
+
 Remaining checks and blockers:
+- [ ] Repair recommendation language handling, saved-data context and speech voice fallback.
+- [ ] Complete Tamil/Hindi interface translations without changing layout.
 - [ ] Resolve Gemini availability: catalog lists the selected model but marks it deprecated
       with a 20 October 2026 expiration date; no inference or model replacement was attempted.
 - [ ] Verify email sign-up/confirmation, sign-in, sign-out, session refresh, Google and Lovable

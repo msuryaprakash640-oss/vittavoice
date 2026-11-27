@@ -1,3 +1,4 @@
+import { useText } from "@/lib/i18n";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { motion } from "framer-motion";
 import { ArrowRight, Mic, Salad, Activity, Check } from "lucide-react";
@@ -46,6 +47,7 @@ function Illustration() {
 }
 
 function Welcome() {
+  const tx = useText();
   const { profile } = useAppState();
   const nav = useNavigate();
   const lang = profile.language;
@@ -55,7 +57,7 @@ function Welcome() {
         <Logo />
         <div className="grid flex-1 items-center gap-12 py-10 lg:grid-cols-2">
           <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5 }}>
-            <p className="text-sm font-semibold uppercase tracking-[0.14em] text-primary">Speak · Track · Understand · Improve</p>
+            <p className="text-sm font-semibold uppercase tracking-[0.14em] text-primary">{tx("Speak · Track · Understand · Improve")}</p>
             <h1 className="mt-4 text-4xl font-bold leading-tight tracking-tight text-foreground sm:text-5xl">{translate(lang, "tagline")}</h1>
             <p className="mt-4 max-w-md text-base text-muted-foreground">{translate(lang, "intro")}</p>
             <p className="mt-10 text-[13px] font-medium text-muted-foreground">{translate(lang, "chooseLang")}</p>

@@ -1,3 +1,4 @@
+import { useText } from "@/lib/i18n";
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 import { CalendarX, ChevronLeft, ChevronRight } from "lucide-react";
@@ -14,6 +15,7 @@ export const Route = createFileRoute("/_authenticated/_shell/history")({
 });
 
 function HistoryPage() {
+  const tx = useText();
   const s = useHydratedState();
   const [sel, setSel] = useState(todayISO());
   const selDate = new Date(sel + "T00:00");
@@ -33,11 +35,11 @@ function HistoryPage() {
     <div className="grid gap-6 lg:grid-cols-[340px_1fr]">
       <Card className="h-fit">
         <div className="mb-4 flex items-center justify-between">
-          <Button variant="ghost" size="icon" aria-label="Previous month" onClick={() => setMonth(new Date(month.getFullYear(), month.getMonth() - 1, 1))}><ChevronLeft /></Button>
-          <p className="text-sm font-semibold">{month.toLocaleDateString("en-IN", { month: "long", year: "numeric" })}</p>
-          <Button variant="ghost" size="icon" aria-label="Next month" onClick={() => setMonth(new Date(month.getFullYear(), month.getMonth() + 1, 1))}><ChevronRight /></Button>
+          <Button variant="ghost" size="icon" aria-label={tx("Previous month")} onClick={() => setMonth(new Date(month.getFullYear(), month.getMonth() - 1, 1))}><ChevronLeft /></Button>
+          <p className="text-sm font-semibold">{month.toLocaleDateString(s.profile.language + "-IN", { month: "long", year: "numeric" })}</p>
+          <Button variant="ghost" size="icon" aria-label={tx("Next month")} onClick={() => setMonth(new Date(month.getFullYear(), month.getMonth() + 1, 1))}><ChevronRight /></Button>
         </div>
-        <div className="grid grid-cols-7 gap-1 text-center text-[11px] font-medium text-muted-foreground">{"SMTWTFS".split("").map((c, i) => <span key={i} className="py-1">{c}</span>)}</div>
+        <div className="grid grid-cols-7 gap-1 text-center text-[11px] font-medium text-muted-foreground">{Array.from({ length: 7 }, (_, i) => new Date(2026, 10, 22 + i).toLocaleDateString(s.profile.language + "-IN", { weekday: "narrow" })).map((c, i) => <span key={i} className="py-1">{c}</span>)}</div>
         <div className="grid grid-cols-7 gap-1">
           {cells.map((n, i) => {
             if (!n) return <span key={i} />;
@@ -53,25 +55,25 @@ function HistoryPage() {
             );
           })}
         </div>
-        <p className="mt-4 flex items-center gap-2 text-xs text-muted-foreground"><span className="size-1.5 rounded-full bg-accent" /> Days with records</p>
+        <p className="mt-4 flex items-center gap-2 text-xs text-muted-foreground"><span className="size-1.5 rounded-full bg-accent" /> {tx("Days with records")}</p>
       </Card>
 
       <div className="space-y-6">
         <div className="flex items-center justify-between gap-3">
-          <Button variant="outline" size="sm" className="rounded-xl" onClick={() => shift(-1)}><ChevronLeft /> Previous</Button>
-          <p className="text-center text-base font-semibold">{selDate.toLocaleDateString("en-IN", { weekday: "long", day: "numeric", month: "long" })}</p>
-          <Button variant="outline" size="sm" className="rounded-xl" onClick={() => shift(1)}>Next <ChevronRight /></Button>
+          <Button variant="outline" size="sm" className="rounded-xl" onClick={() => shift(-1)}><ChevronLeft /> {tx("Previous")}</Button>
+          <p className="text-center text-base font-semibold">{selDate.toLocaleDateString(s.profile.language + "-IN", { weekday: "long", day: "numeric", month: "long" })}</p>
+          <Button variant="outline" size="sm" className="rounded-xl" onClick={() => shift(1)}>{tx("Next")} <ChevronRight /></Button>
         </div>
         {!d.hasData ? (
-          <Card><EmptyState icon={CalendarX} title="No records for this day" text="Nothing was logged on this date. Pick a day with a green dot." /></Card>
+          <Card><EmptyState icon={CalendarX} title={tx("No records for this day")} text="Nothing was logged on this date. Pick a day with a green dot." /></Card>
         ) : <>
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-6">
-            {[["Calories", Math.round(d.calories), "kcal"], ["Protein", Math.round(d.protein), "g"], ["Carbs", Math.round(d.carbs), "g"], ["Fat", Math.round(d.fat), "g"], ["Exercise", d.minutes, "min"], ["Burned", d.burned, "kcal"]].map(([k, v, u]) => (
+            {[[tx("Calories"), Math.round(d.calories), "kcal"], [tx("Protein"), Math.round(d.protein), "g"], [tx("Carbs"), Math.round(d.carbs), "g"], [tx("Fat"), Math.round(d.fat), "g"], [tx("Exercise"), d.minutes, "min"], [tx("Burned"), d.burned, "kcal"]].map(([k, v, u]) => (
               <div key={k} className="vv-card p-4"><p className="text-xs text-muted-foreground">{k}</p><p className="mt-1 text-xl font-semibold tabular-nums">{v} <span className="text-xs font-normal text-muted-foreground">{u}</span></p></div>
             ))}
           </div>
-          <Card><SectionTitle title="Meals" sub="Open a meal to view or edit it" /><MealsByType meals={d.meals} editable /></Card>
-          <Card><SectionTitle title="Exercise" /><ActivityList acts={d.acts} emptyAction={false} /></Card>
+          <Card><SectionTitle title={tx("Meals")} sub={tx("Open a meal to view or edit it")} /><MealsByType meals={d.meals} editable /></Card>
+          <Card><SectionTitle title={tx("Exercise")} /><ActivityList acts={d.acts} emptyAction={false} /></Card>
         </>}
       </div>
     </div>

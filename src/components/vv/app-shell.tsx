@@ -1,3 +1,4 @@
+import { useText } from "@/lib/i18n";
 import { Link, Outlet, useLocation, useNavigate } from "@tanstack/react-router";
 import { useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
@@ -26,6 +27,7 @@ function Avatar({ name }: { name: string }) {
 }
 
 export function AppShell() {
+  const tx = useText();
   const { pathname } = useLocation();
   const { t, lang } = useT();
   const { profile } = useHydratedState();
@@ -59,8 +61,8 @@ export function AppShell() {
         <Link to="/settings" className="m-3 flex items-center gap-3 rounded-xl border border-border p-3 transition-colors hover:bg-muted">
           <Avatar name={profile.name} />
           <div className="min-w-0">
-            <p className="truncate text-sm font-semibold text-foreground">{profile.name || "Your profile"}</p>
-            <p className="text-xs text-muted-foreground">{profile.weightKg ? `${profile.weightKg} kg` : "Add your weight"}</p>
+            <p className="truncate text-sm font-semibold text-foreground">{profile.name || tx("Your profile")}</p>
+            <p className="text-xs text-muted-foreground">{profile.weightKg ? `${profile.weightKg} kg` : tx("Add your weight")}</p>
           </div>
         </Link>
       </aside>
@@ -75,8 +77,8 @@ export function AppShell() {
             </div>
             <div className="flex items-center gap-3">
               <LanguageSelector value={profile.language} onChange={(l) => actions.updateProfile({ language: l })} />
-              <Link to="/settings" aria-label="Profile" className="hidden sm:block"><Avatar name={profile.name} /></Link>
-              <Button variant="ghost" size="sm" onClick={signOut}>Sign out</Button>
+              <Link to="/settings" aria-label={tx("Profile")} className="hidden sm:block"><Avatar name={profile.name} /></Link>
+              <Button variant="ghost" size="sm" onClick={signOut}>{tx("Sign out")}</Button>
             </div>
           </div>
         </header>
@@ -85,7 +87,7 @@ export function AppShell() {
             <h1 className="text-2xl font-semibold text-foreground">{t(current.key)}</h1>
             <p className="text-xs text-muted-foreground">{date}</p>
           </div>
-          {cloud.loading ? <p role="status" className="py-10 text-center text-muted-foreground">Loading your Cloud records…</p> : cloud.error ? <div role="alert" className="space-y-3 py-10 text-center"><p>Your Cloud records couldn’t load. Your saved data has not been changed.</p><Button onClick={async () => { const { data } = await supabase.auth.getUser(); if (data.user) await connectCloud(data.user.id); }}>Try again</Button></div> : <AnimatePresence mode="wait">
+          {cloud.loading ? <p role="status" className="py-10 text-center text-muted-foreground">{tx("Loading your Cloud records…")}</p> : cloud.error ? <div role="alert" className="space-y-3 py-10 text-center"><p>{tx("Your Cloud records couldn’t load. Your saved data has not been changed.")}</p><Button onClick={async () => { const { data } = await supabase.auth.getUser(); if (data.user) await connectCloud(data.user.id); }}>{tx("Try again")}</Button></div> : <AnimatePresence mode="wait">
             <motion.div key={pathname} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.25 }}>
               <Outlet />
             </motion.div>

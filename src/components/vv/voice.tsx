@@ -1,3 +1,4 @@
+import { useText } from "@/lib/i18n";
 import { AnimatePresence, motion } from "framer-motion";
 import { Check, Keyboard, Loader2, Mic, RotateCcw, Square } from "lucide-react";
 import { useEffect, useState } from "react";
@@ -8,12 +9,13 @@ import { speechCode, type Lang } from "@/lib/i18n";
 import { useSpeechRecognition } from "@/lib/speech";
 import { cn } from "@/lib/utils";
 
-export function VoiceRecorder({ prompt, examples, placeholder, lang, onLang, onSubmit }: {
-  prompt: string; examples: Record<Lang, string>; placeholder: string; lang: Lang; onLang: (l: Lang) => void; onSubmit: (text: string) => void;
+export function VoiceRecorder({ prompt, examples, placeholder, lang, onLang, onSubmit, initialText = "" }: {
+  initialText?: string; prompt: string; examples: Record<Lang, string>; placeholder: string; lang: Lang; onLang: (l: Lang) => void; onSubmit: (text: string) => void;
 }) {
+  const tx = useText(lang);
   const [mode, setMode] = useState<"voice" | "text">("voice");
   const sr = useSpeechRecognition(speechCode(lang));
-  const [text, setText] = useState("");
+  const [text, setText] = useState(initialText);
   useEffect(() => { if (sr.transcript) setText(sr.transcript); }, [sr.transcript]);
   const mm = `${String(Math.floor(sr.seconds / 60)).padStart(2, "0")}:${String(sr.seconds % 60).padStart(2, "0")}`;
   const live = (text + (sr.interim ? " " + sr.interim : "")).trim();
@@ -21,7 +23,7 @@ export function VoiceRecorder({ prompt, examples, placeholder, lang, onLang, onS
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <Segmented value={mode} onChange={setMode} options={[{ value: "voice", label: "Voice", icon: Mic }, { value: "text", label: "Text", icon: Keyboard }]} />
+        <Segmented value={mode} onChange={setMode} options={[{ value: "voice", label: tx("Voice"), icon: Mic }, { value: "text", label: tx("Text"), icon: Keyboard }]} />
         <LanguageSelector value={lang} onChange={onLang} size="md" />
       </div>
 
@@ -35,21 +37,21 @@ export function VoiceRecorder({ prompt, examples, placeholder, lang, onLang, onS
             </>}
             <motion.button type="button" whileTap={{ scale: 0.94 }} whileHover={{ scale: 1.03 }}
               onClick={sr.recording ? sr.stop : sr.start} disabled={!sr.supported}
-              aria-label={sr.recording ? "Stop recording" : "Start recording"}
+              aria-label={sr.recording ? tx("Stop recording") : tx("Start recording")}
               className={cn("relative grid size-28 place-items-center rounded-full shadow-lift transition-colors disabled:opacity-40",
                 sr.recording ? "bg-destructive text-destructive-foreground" : "bg-primary text-primary-foreground")}>
               {sr.recording ? <Square className="size-9 fill-current" /> : <Mic className="size-10" />}
             </motion.button>
           </div>
           <p className="text-sm font-medium text-foreground" aria-live="polite">
-            {!sr.supported ? "Voice input isn't supported in this browser — try Chrome, or use Text." : sr.recording ? <>Listening… <span className="tabular-nums text-muted-foreground">{mm}</span></> : text ? "Recording stopped. Review your words below." : "Tap the microphone to start"}
+            {!sr.supported ? tx("Voice input isn't supported in this browser — try Chrome, or use Text.") : sr.recording ? <>{tx("Listening…")} <span className="tabular-nums text-muted-foreground">{mm}</span></> : text ? tx("Recording stopped. Review your words below.") : tx("Tap the microphone to start")}
           </p>
           {sr.error && <p className="mt-2 text-sm text-destructive">{sr.error}</p>}
         </div>
       )}
 
       <div className="space-y-2">
-        <label htmlFor="transcript" className="text-[13px] font-medium text-muted-foreground">{mode === "voice" ? "Live transcription — edit before processing" : "Describe it in your own words"}</label>
+        <label htmlFor="transcript" className="text-[13px] font-medium text-muted-foreground">{mode === "voice" ? tx("Live transcription — edit before processing") : tx("Describe it in your own words")}</label>
         <Textarea id="transcript" lang={lang} rows={4} value={sr.recording ? live : text} readOnly={sr.recording}
           onChange={(e) => { setText(e.target.value); sr.setTranscript(e.target.value); }}
           placeholder={placeholder} className="resize-none rounded-xl border-border bg-muted/40 text-[15px] leading-relaxed focus-visible:ring-primary" />
@@ -64,8 +66,8 @@ export function VoiceRecorder({ prompt, examples, placeholder, lang, onLang, onS
       </div>
 
       <div className="flex flex-wrap justify-end gap-2">
-        <Button variant="outline" className="rounded-xl" onClick={() => { sr.reset(); setText(""); }} disabled={!text && !sr.recording}><RotateCcw /> Retry</Button>
-        <Button className="rounded-xl px-5" disabled={!text.trim() || sr.recording} onClick={() => onSubmit(text.trim())}><Check /> Submit</Button>
+        <Button variant="outline" className="rounded-xl" onClick={() => { sr.reset(); setText(""); }} disabled={!text && !sr.recording}><RotateCcw /> {tx("Retry")}</Button>
+        <Button className="rounded-xl px-5" disabled={!text.trim() || sr.recording} onClick={() => onSubmit(text.trim())}><Check /> {tx("Submit")}</Button>
       </div>
     </div>
   );

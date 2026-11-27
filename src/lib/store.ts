@@ -3,6 +3,7 @@ import type { Lang } from "./i18n";
 import { buildSampleData } from "./sample-data";
 import { toast } from 'sonner';
 import { readCloud, writeCloud, prepareLegacy, type CloudChange } from './cloud';
+import { uiText } from './ui-copy';
 
 export type MealType = "breakfast" | "lunch" | "dinner" | "snack";
 export interface FoodItem {
@@ -105,7 +106,7 @@ function change(fn: (s: State) => State, cloud: (s: State) => CloudChange): Prom
       const samples = { meals: state.meals.filter(m => m.sample), activities: state.activities.filter(a => a.sample) };
       set(() => ({ ...next, meals: [...next.meals, ...samples.meals], activities: [...next.activities, ...samples.activities] }));
       return true;
-    } catch { toast.error('Cloud save failed. Your input is still here; please try again.'); return false; }
+    } catch { toast.error(uiText(state.profile.language, 'Cloud save failed. Your input is still here; please try again.')); return false; }
     finally { if (version === generation) status({ saving: false }); }
   };
   const result = queue.then(task, task); queue = result; return result;
@@ -142,6 +143,7 @@ export function useProfile() {
   const { profile } = useAppState();
   return { profile, update: actions.updateProfile };
 }
+export function currentCloudUser() { return cloudUser; }
 
 export const uid = () => Math.random().toString(36).slice(2, 10);
 export const toISO = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;

@@ -1,4 +1,5 @@
 import { useProfile } from "./store";
+import { uiText } from './ui-copy';
 
 export type Lang = "en" | "ta" | "hi";
 export const LANGS: { code: Lang; label: string; native: string; speech: string }[] = [
@@ -53,4 +54,8 @@ export function useT() {
   const { profile } = useProfile();
   const lang = profile.language;
   return { lang, t: (k: TKey) => translate(lang, k) };
+}
+export function useText(language?: Lang) {
+  const { profile } = useProfile();
+  return (text: string) => uiText(language ?? profile.language, text);
 }
