@@ -65,7 +65,7 @@ function HistoryPage() {
           <Button variant="outline" size="sm" className="rounded-xl" onClick={() => shift(1)}>{tx("Next")} <ChevronRight /></Button>
         </div>
         {!d.hasData ? (
-          <Card><EmptyState icon={CalendarX} title={tx("No records for this day")} text="Nothing was logged on this date. Pick a day with a green dot." /></Card>
+          <Card><EmptyState icon={CalendarX} title={tx("No records for this day")} text={tx("Nothing was logged on this date. Pick a day with a green dot.")} /></Card>
         ) : <>
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-6">
             {[[tx("Calories"), Math.round(d.calories), "kcal"], [tx("Protein"), Math.round(d.protein), "g"], [tx("Carbs"), Math.round(d.carbs), "g"], [tx("Fat"), Math.round(d.fat), "g"], [tx("Exercise"), d.minutes, "min"], [tx("Burned"), d.burned, "kcal"]].map(([k, v, u]) => (

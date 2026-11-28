@@ -82,7 +82,7 @@ export function MealsByType({ meals, editable }: { meals: Meal[]; editable?: boo
 export function ActivityList({ acts, emptyAction = true }: { acts: Activity[]; emptyAction?: boolean }) {
   const tx = useText();
   if (acts.length === 0) return (
-    <EmptyState icon={Footprints} title={tx("No activity yet")} text="Log a walk, run or workout to see it here."
+    <EmptyState icon={Footprints} title={tx("No activity yet")} text={tx("Log a walk, run or workout to see it here.")}
       action={emptyAction ? <Button asChild size="sm" className="rounded-xl"><Link to="/exercise">{tx("Log exercise")}</Link></Button> : undefined} />
   );
   return (
@@ -112,7 +112,7 @@ export function ActivityList({ acts, emptyAction = true }: { acts: Activity[]; e
 
 export function NoMealsState() {
   const tx = useText();
-  return <EmptyState icon={Utensils} title={tx("No meals recorded")} text="Speak or type what you ate and we'll estimate the nutrition."
+  return <EmptyState icon={Utensils} title={tx("No meals recorded")} text={tx("Speak or type what you ate and we'll estimate the nutrition.")}
     action={<Button asChild size="sm" className="rounded-xl"><Link to="/food">{tx("Log food")}</Link></Button>} />;
 }
 export { EstimateBadge };

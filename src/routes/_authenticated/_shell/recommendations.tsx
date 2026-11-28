@@ -72,7 +72,7 @@ function RecsPage() {
       <Segmented value={filter} onChange={setFilter} options={[{ value: "all", label: tx("All") }, ...(Object.keys(LABEL) as RecCategory[]).map((k) => ({ value: k, label: tx(LABEL[k]) }))]} />
 
       {query.isPending ? <p role="status" className="py-6 text-center text-muted-foreground">{tx("Preparing your recommendations…")}</p> : query.error ? <div role="alert" className="space-y-3"><p>{tx(query.error.message)}</p><Button variant="outline" onClick={() => query.refetch()}>{tx("Try again")}</Button></div> : s.ready && recs.length === 0 ? (
-        <Card><EmptyState icon={Sparkles} title={tx("Nothing to analyse yet")} text="Log some meals and activities and your recommendations will appear here." /></Card>
+        <Card><EmptyState icon={Sparkles} title={tx("Nothing to analyse yet")} text={tx("Log some meals and activities and your recommendations will appear here.")} /></Card>
       ) : (
         <div className="grid gap-4 md:grid-cols-2" lang={lang}>
           {shown.map((r, i) => {

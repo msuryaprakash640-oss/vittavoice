@@ -130,7 +130,7 @@ function ExercisePage() {
         <Card delay={0.1}>
           <SectionTitle title={tx("Today's exercise")} />
           <div className="grid grid-cols-3 gap-3">
-            <Stat k="Duration" v={`${totalMin}`} u="min" /><Stat k="Burned" v={`${totalKcal}`} u="kcal" /><Stat k="Walk + run" v={`${walkRun}`} u="min" />
+            <Stat k={tx("Duration")} v={`${totalMin}`} u="min" /><Stat k={tx("Burned")} v={`${totalKcal}`} u="kcal" /><Stat k={tx("Walk + run")} v={`${walkRun}`} u="min" />
           </div>
           <div className="mt-5"><ActivityList acts={today} emptyAction={false} /></div>
         </Card>

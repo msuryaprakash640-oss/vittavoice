@@ -50,7 +50,7 @@ function load() {
 let cloudUser: string | null = null;
 let generation = 0;
 let queue: Promise<unknown> = Promise.resolve();
-let cloudStatus = { loading: false, error: '', saving: false };
+let cloudStatus = { loading: true, error: '', saving: false };
 const statusListeners = new Set<() => void>();
 function status(p: Partial<typeof cloudStatus>) { cloudStatus = { ...cloudStatus, ...p }; statusListeners.forEach(l => l()); }
 export function useCloudStatus() { return useSyncExternalStore(l => { statusListeners.add(l); return () => statusListeners.delete(l); }, () => cloudStatus, () => cloudStatus); }

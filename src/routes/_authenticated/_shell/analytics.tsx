@@ -40,7 +40,7 @@ function AnalyticsPage() {
         <Segmented value={range} onChange={setRange} options={[{ value: "7", label: tx("Weekly") }, { value: "30", label: tx("Monthly") }]} />
       </div>
       {s.ready && recorded.length === 0 ? (
-        <Card><EmptyState icon={BarChart3} title={tx("No data in this period")} text="Log a few meals or activities to see your trends." /></Card>
+        <Card><EmptyState icon={BarChart3} title={tx("No data in this period")} text={tx("Log a few meals or activities to see your trends.")} /></Card>
       ) : <>
         <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
           {[[tx("Avg calories / day"), avg("calories"), "kcal"], [tx("Avg protein / day"), avg("protein"), "g"], [tx("Avg exercise / day"), avg("minutes"), "min"], [tx("Active days"), `${activeDays}/${n}`, ""]].map(([k, v, u]) => (

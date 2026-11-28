@@ -70,10 +70,10 @@ function Dashboard() {
         <Card delay={0.25}>
           <SectionTitle title={tx("Daily summary")} />
           <dl className="space-y-3 text-sm">
-            <Row k="Consumed" v={`${Math.round(d.calories)} kcal`} />
-            <Row k="Burned through exercise" v={`${d.burned} kcal`} />
-            <Row k="Meals logged" v={String(d.meals.length)} />
-            <Row k="Activities" v={`${d.acts.length} · ${d.minutes} min`} />
+            <Row k={tx("Consumed")} v={`${Math.round(d.calories)} kcal`} />
+            <Row k={tx("Burned through exercise")} v={`${d.burned} kcal`} />
+            <Row k={tx("Meals logged")} v={String(d.meals.length)} />
+            <Row k={tx("Activities")} v={`${d.acts.length} · ${d.minutes} min`} />
             <div className="rounded-xl bg-secondary/60 p-3">
               <div className="flex justify-between"><dt className="font-medium text-foreground">{tx("Net (food − exercise)")}</dt><dd className="font-semibold tabular-nums">{Math.round(d.calories - d.burned)} kcal</dd></div>
               <p className="mt-1 text-xs text-muted-foreground">{tx("Estimate only. Excludes your resting energy use (BMR), so it is not total daily expenditure.")}</p>
